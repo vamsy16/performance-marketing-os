@@ -208,6 +208,9 @@ class PipelineIntegrityTests(unittest.TestCase):
         self.assertIn('conversion.has_live_chat', audit_completeness.unresolved(audit))
         audit['html_errors'] = {'error': 'W3C validator unreachable'}
         self.assertIn('html_errors', audit_completeness.unresolved(audit))
+        audit['load_time_seconds'] = ('Not available at audit time '
+                                      '(measurement request refused with HTTP 403)')
+        self.assertIn('load_time_seconds', audit_completeness.unresolved(audit))
 
     def test_delivery_gate_rejects_unresolved_website_checks(self):
         src = HERE / 'audit_results' / 'audit_SunSolar_Power_Systems.json'

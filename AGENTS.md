@@ -114,8 +114,11 @@ a PDF or email must trace to a source that was actually read.
 
 `MANDATORY_AUDIT_CHECKS.md` is the definitive list of website checks that must
 resolve to a real observed value before a full audit can be sent. `None`,
-missing keys, "Not found" and "Not checked in this pass" are **FAIL** in a
-deliverable full audit. `run_pipeline.py` refuses to render such a report and
+missing keys, "Not found", "Not checked in this pass", and fuller values such
+as "Not available at audit time (HTTP 403)" are **FAIL** in a deliverable full
+audit. The "Not available at audit time (API returned 429)" wording is allowed
+**only for PageSpeed/Lighthouse**, never for server response time or another
+mandatory field. `run_pipeline.py` refuses to render such a report and
 `delivery_gate.py` refuses any report made elsewhere with those gaps.
 
 Allowed exceptions only: PageSpeed/Lighthouse 429 or unreachable API,

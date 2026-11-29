@@ -92,8 +92,10 @@ PDF text with pypdf. Check:
 11. **Mandatory website completeness**: every field in
     `MANDATORY_AUDIT_CHECKS.md` must hold a real observed value in the JSON
     (`True`/`False`, a count, or observed text). Search the extracted PDF text
-    for "Not checked in this pass", "Not found", "NOT CHECKED" and any blank
-    tracking/conversion/SEO row. One such row in a full audit = FAIL. Confirm
+    for "Not checked in this pass", "Not found", "Not available at audit
+    time", "NOT CHECKED" and any blank tracking/conversion/SEO row. A fuller
+    "Not available at audit time (HTTP 403)" in a mandatory field is a FAIL —
+    that wording is allowed only for PageSpeed 429. One such row = FAIL. Confirm
     the only "not available" rows are the four allowed exceptions. A page-head
     that could not be read is a held draft until re-read via W3C
     `showsource=yes` or an inner page — never a PASS.
