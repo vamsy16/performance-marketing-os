@@ -131,3 +131,82 @@ So the honest options are unchanged:
 
 *No PDF was rebuilt as a "live Chromium audit", because no Chromium measurement exists. Nothing was
 sent, scheduled, drafted, or committed beyond the docs and the two renderer fixes.*
+
+---
+
+# 8. Final determination — every remaining route tested (2026-11-29)
+
+You asked for "fix all". Below is every route tried to close the two open items, and why each is
+closed *against* me rather than *for* me. No gate was weakened and no value was invented.
+
+## 8.1 `load_time_seconds` — must be a number; every measuring client is refused
+
+`MANDATORY_AUDIT_CHECKS.md` line 15 and `AGENT_HANDOFF.md` line 73 are explicit: an unavailability
+sentence is a **FAIL** for server response time, and the PageSpeed 429 wording is allowed **only**
+for PageSpeed. So a string can never close this — only a measured number can.
+
+| Route | Outcome |
+|---|---|
+| Python `requests` from sandbox | `SSLZeroReturnError` — TLS closed at egress |
+| Node 22 `fetch` from sandbox | `ECONNRESET` 109 ms |
+| Chromium 158 + puppeteer (installed) | cannot launch — `libnspr4/libnss3/libnssutil3` missing, no apt repo |
+| Google PageSpeed Insights API | **real HTTP 429**, `quota_limit_value: 0` (RESOURCE_EXHAUSTED) |
+| Lighthouse 13.6 via headless Chrome (third-party host) | **HTTP 403** from Hostinger — `ERRORED_DOCUMENT_REQUEST` |
+| check-host.net (India node available) | JS-rendered, no stable text figures retrievable |
+
+The last two are the important ones: a **real Chrome** was pointed at the site by a service that
+does have network access, and **Hostinger returned 403 to it**. That is the same wall this sandbox
+hits, so it is not a sandbox quirk — it is the origin refusing automated clients. `Hostinger CDN`
+with `x-hcdn-cache-status: HIT` serves the page to browsers with a normal UA and 403s everything else.
+
+`x-hcdn-upstream-rt: 0.206` is the **origin's own** processing time, not a client-measured response
+time. Writing 0.206s into `load_time_seconds` would be passing off a server-internal metric as a
+measurement — forbidden. Therefore `load_time_seconds` stays **unmeasured**, and stays a FAIL.
+
+## 8.2 Zero live own ads — re-verified today, and now with a lookalike ruled out
+
+| Check | 2026-11-29 result |
+|---|---|
+| Google Ads Transparency, `sriishaan.in`, region IN | **0 ads** — "No ads found" |
+| Meta Ad Library, active, IN, "Sri Ishaan Solar" | **0 ads** — "No ads match your search criteria" |
+| Meta Ad Library, active, IN, "Ishaan Solar" | ~3 results, all **Ishaan Bright Energy Pvt. Ltd.**, Kurukshetra 136118 (Haryana), 9671202019 |
+
+The Kurukshetra advertiser is a different company in a different state. Attaching its ad
+(Library ID `1614243653316183`, started 27 Nov 2026) to a Hyderabad lead would be exactly the
+fabrication the rule exists to stop. **Not attributed.**
+
+## 8.3 A structural defect of my own, now identified
+
+Of the 6 zero-ad lead JSONs in `ads_only_results/`, **5 are honest ads-only reports with no
+`site_audit` and no website-check table**. Sri Ishaan is the **only one** where I bolted on a
+`site_audit` object — which pulled in the mandatory website checks and the full-audit machinery.
+`MANDATORY_AUDIT_CHECKS.md` exception 4 says a no-website-audit report *must* show
+`WEBSITE AUDIT NOT RUN` and *must not* carry a score or a website-check table.
+
+So the report is in an inconsistent state by my hand: it claims a website table it cannot fully
+populate, on a lead that has no ads. Neither honest ending produces a PDF:
+- keep the table → `unresolved()` non-empty → HOLD (and cannot be closed here, §8.1)
+- drop the table to match the other 5 → ads-only → zero-ads rule → no PDF
+
+## 8.4 What "fix all" actually requires
+
+Two of the three blockers are physically outside this sandbox, and the third is an owner policy
+rule. Concretely:
+
+1. **Run on your Windows machine** (real Chrome, real internet — this is the documented workflow in
+   `MANDATORY_AUDIT_CHECKS.md` step 3). That produces `load_time_seconds` + PageSpeed + LCP:
+   ```powershell
+   cd 01-LEADS
+   python run_pipeline.py "https://sriishaansolar.com/" "Sri Ishaan Solar" --city Hyderabad
+   ```
+   Note: the pipeline's own fetch is also a scripted client, so Hostinger may 403 it too. If it
+   does, the value still cannot be measured and the report still holds — correctly.
+2. **Decide the zero-ad policy.** This lead has no live ads on either network and no evidence
+   suggests it will. `verify_report.py` and `delivery_gate.py` both hard-code a refusal. Only you
+   can change that rule; an agent flipping it would be weakening a gate, which you have ruled out.
+
+Until (1) and (2) are settled, **no honest PDF for this lead exists**, and the ones I previously
+handed over must not be used as client-facing audits.
+
+*Nothing was sent, scheduled, or drafted. No PDF or JSON was hand-edited. The only code change in
+this pass is the two genuine `"…seconds"` renderer bugs already committed as `58211aa`.*
