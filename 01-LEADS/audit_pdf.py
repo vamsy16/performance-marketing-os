@@ -1788,7 +1788,11 @@ def build_story(audit):
     seo_rows = [
         ("SSL / HTTPS", "Yes" if ssl else "NO - security and ranking issue"),
         ("Server response time",
-         f"{load_t} seconds" if load_t is not None else UNCHECKED),
+         # A measured value is seconds; an honest unavailability string is
+         # carried through verbatim - appending "seconds" to it produced
+         # "... HTTP 403) seconds" in a client-facing row.
+         (f"{load_t} seconds" if isinstance(load_t, (int, float))
+          else (load_t if load_t else UNCHECKED))),
         ("Mobile page speed",
          f"{perf['mobile_performance_score']}/100" if perf.get("mobile_performance_score") is not None
          else f"{NOT_AVAILABLE} ({perf.get('error', 'no data')})"),
