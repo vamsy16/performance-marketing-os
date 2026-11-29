@@ -883,8 +883,15 @@ def verification_log(audit):
         sitemap_where = "NOT CHECKED - the sitemap was not fetched."
         sitemap_when = "not run"
 
-    if load_time is not None:
+    # A measured response time is a number of seconds. An honest
+    # unavailability string ("Not available at audit time (...)") is carried
+    # through verbatim - suffixing it with "seconds" produced
+    # "... HTTP 403) seconds measured" in the verification table.
+    if isinstance(load_time, (int, float)):
         server_where = f"Direct page fetch - {T(load_time)} seconds measured."
+        server_when = read_on
+    elif load_time:
+        server_where = T(load_time)
         server_when = read_on
     else:
         server_where = "NOT CHECKED - not measured."
