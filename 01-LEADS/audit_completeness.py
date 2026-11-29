@@ -47,6 +47,22 @@ UNRESOLVED_SENTINELS = {
     "", "not found", "not checked", "not checked in this pass",
     "not measured", "not available", "unavailable", "unknown", "n/a", "na",
 }
+# Builders often write a fuller sentence instead of a bare sentinel, e.g.
+# "Not available at audit time (HTTP 403)". That is still an unresolved
+# mandatory check — only PageSpeed/Lighthouse may use that wording.
+UNRESOLVED_PREFIXES = tuple(UNRESOLVED_SENTINELS - {""})
+
+
+def is_unresolved_value(value):
+    """True for None, missing-style dicts, or sentinel/unavailable strings."""
+    if value is None:
+        return True
+    if isinstance(value, dict):
+        return True
+    if isinstance(value, str):
+        text = value.strip().lower()
+        return not text or text.startswith(UNRESOLVED_PREFIXES)
+    return False
 
 
 def has_website_audit(audit):
@@ -67,13 +83,6 @@ def unresolved(audit):
     for group, keys in GROUPS:
         source = scope if group == "top" else (scope.get(group) or {})
         for key in keys:
-            if key not in source or source[key] is None:
-                missing.append(f"{group}.{key}" if group != "top" else key)
-                continue
-            value = source[key]
-            if isinstance(value, dict):
-                missing.append(f"{group}.{key}" if group != "top" else key)
-                continue
-            if isinstance(value, str) and value.strip().lower() in UNRESOLVED_SENTINELS:
+            if key not in source or is_unresolved_value(source[key]):
                 missing.append(f"{group}.{key}" if group != "top" else key)
     return missing

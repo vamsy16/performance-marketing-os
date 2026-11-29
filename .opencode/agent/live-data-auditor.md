@@ -23,7 +23,8 @@ that was live last week and is wrong today. That is your job.
 
 **Before starting, read `MANDATORY_AUDIT_CHECKS.md` at the repo root and
 `01-LEADS/audit_completeness.py`.** A full audit with a mandatory website check
-left as `None` / "Not found" / "Not checked in this pass" is a HELD DRAFT, not
+left as `None` / "Not found" / "Not checked in this pass" / "Not available at
+audit time (HTTP 403)" is a HELD DRAFT, not
 a deliverable — even if every live figure you re-check happens to match. Your
 `LIVE-DATA CHECK: PASS` must not be used to ship an incomplete audit. The
 defect in `audit_D_LIFE_Home_Interiors.pdf` is this exact failure.

@@ -70,6 +70,8 @@ It must print `[]`.
 
 If it does not: re-read the live page through direct fetch → W3C Nu `showsource=yes` → an inner page, then re-run `run_pipeline.py`. Still unreadable = **held draft, do not deliver**.
 
+A fuller sentence such as `"Not available at audit time (HTTP 403)"` is also a FAIL for a mandatory field. The exact `"Not available at audit time (API returned 429)"` wording is allowed **only** for PageSpeed/Lighthouse — never for server response time, pixels, schema, images, sitemap, or any other mandatory check.
+
 Allowed unclaimed values are **only**:
 - PageSpeed/Lighthouse 429 → `Not available at audit time (API returned 429)`
 - Account-only Meta controls → `UNKNOWN` with reason

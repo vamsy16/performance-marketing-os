@@ -12,7 +12,7 @@ A full audit is **not complete** until every website check below has a real obse
 - an integer/count — measured count
 - a string with the observed value — observed text
 
-`None`, missing keys, “Not found”, and “Not checked in this pass” are **not findings**. For a deliverable full audit they are a **FAIL**.
+`None`, missing keys, “Not found”, and “Not checked in this pass” are **not findings**. For a deliverable full audit they are a **FAIL**. A fuller sentence beginning with “Not available at audit time …”, “Not measured …”, “Unknown …” or “Unavailable …” is also a FAIL for a mandatory check — the exact wording “Not available at audit time (API returned 429)” is allowed **only for PageSpeed/Lighthouse**, never for server response time or any other mandatory field.
 
 If a check cannot be read from the direct page fetch, the agent must re-read the page through another public source (W3C Nu checker `showsource=yes`, an inner page, or another live fetch) before deciding. If it is still unreadable, **stop and hold the report**. Do not guess, do not reuse a previous value, and do not hand-build a PDF.
 
